@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منجز المهام | مازن محمد محروس</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --ink: #0A0A0A;
+            --paper: #F5F5F5;
+            --accent: #C1FF72;
+            --danger: #FF4D4D;
+        }
+        :root.light {
+            --ink: #F5F5F5;
+            --paper: #0A0A0A;
+            --accent: #0A0A0A;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--ink);
+            color: var(--paper);
+            transition: all 0.3s ease;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .task-item { border-bottom: 2px solid rgba(245, 245, 245, 0.1); }
+        .light .task-item { border-bottom: 2px solid rgba(10, 10, 10, 0.1); }
+        .skew-box { transform: skewX(-12deg); }
+        .skew-text { transform: skewX(12deg); }
+    </style>
+</head>
+<body class="selection:bg-[#C1FF72] selection:text-[#0A0A0A]">
+
+    <div id="app" class="max-w-3xl mx-auto p-6 md:p-10 flex flex-col min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-end mb-10 border-b-4 border-[var(--paper)] pb-6">
+            <div>
+                <h1 class="text-6xl md:text-7xl font-black italic uppercase tracking-tighter">مهامي</h1>
+                <p id="currentDate" class="text-lg font-bold opacity-60 mt-1"></p>
+            </div>
+            <div class="text-end">
+                <span id="totalTasks" class="text-6xl font-black leading-none text-[var(--accent)]">00</span>
+                <p class="text-[10px] uppercase font-bold tracking-widest opacity-60">إجمالي المهام</p>
+            </div>
+        </header>
+
+        <!-- Input Area -->
+        <div class="flex gap-4 mb-10">
+            <input type="text" id="taskInput" placeholder="أضف مهمة جديدة..." 
+                   class="flex-1 bg-transparent border-b-4 border-[var(--paper)]/20 focus:border-[var(--accent)] text-2xl md:text-3xl font-black italic outline-none py-2 transition-all placeholder:text-[var(--paper)]/10">
+            <button onclick="addTask()" class="bg-[var(--paper)] text-[var(--ink)] p-4 hover:bg-[var(--accent)] transition-colors shrink-0">
+                <i data-lucide="plus" stroke-width="4" size="32"></i>
+            </button>
+        </div>
+
+        <!-- List -->
+        <main id="taskList" class="flex-1 space-y-6"></main>
+
+        <!-- Footer Stats -->
+        <footer class="mt-12 border-t-4 border-[var(--paper)] pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex gap-8">
+                <div class="text-center">
+                    <span class="block text-[10px] font-bold opacity-50 uppercase">المكتملة</span>
+                    <span id="doneCount" class="text-3xl font-black">00</span>
+                </div>
+                <div class="text-center">
+                    <span class="block text-[10px] font-bold opacity-50 uppercase">الفائتة</span>
+                    <span id="failedCount" class="text-3xl font-black text-[var(--danger)]">00</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3 w-full md:w-auto">
+                <button onclick="endDay()" class="bg-[var(--accent)] text-[var(--ink)] px-8 py-4 skew-box hover:scale-105 transition-all flex-1 md:flex-none">
+                    <span class="block skew-text text-xl font-black">إنهاء اليوم</span>
+                </button>
+                <button onclick="clearAll()" class="border-4 border-[var(--paper)]/20 p-4 hover:border-[var(--danger)] hover:text-[var(--danger)] transition-all">
+                    <i data-lucide="trash-2"></i>
+                </button>
+                <button onclick="toggleSettings()" class="border-4 border-[var(--paper)]/20 p-4 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all">
+                    <i data-lucide="settings"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+        <div class="bg-[var(--paper)] text-[var(--ink)] w-full max-w-md p-8 border-8 border-[var(--accent)] relative">
+            <button onclick="toggleSettings()" class="absolute top-4 right-4"><i data-lucide="x"></i></button>
+            <h2 class="text-4xl font-black italic mb-8 uppercase">الإعدادات</h2>
+            <div class="space-y-6">
+                <div>
+                    <p class="text-xs font-bold opacity-50 mb-3 uppercase">المظهر</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="setTheme('dark')" class="p-4 border-4 border-[var(--ink)] font-bold">ليلي</button>
+                        <button onclick="setTheme('light')" class="p-4 border-2 border-[var(--ink)]/10 font-bold">نهاري</button>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-black/10">
+                    <p class="text-sm font-bold opacity-40">تصميم وتطوير</p>
+                    <p class="text-xl font-black italic text-white bg-black inline-block px-2">مازن محمد محروس</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks-mazin') || '[]');
+        
+        function updateUI() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                const div = document.createElement('div');
+                div.className = `task-item flex justify-between items-center pb-4 ${task.status === 'done' ? 'opacity-30' : ''}`;
+                div.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-2xl md:text-4xl font-black italic ${task.status === 'done' ? 'line-through text-[var(--accent)]' : ''}">${task.text}</span>
+                        <span class="text-[10px] uppercase font-bold opacity-40">${task.status === 'done' ? 'مكتمل' : task.status === 'failed' ? 'لم تنتهِ' : 'قيد الانتظار'}</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setStatus(${index}, 'done')" class="w-12 h-12 border-2 ${task.status === 'done' ? 'bg-[var(--accent)] border-[var(--accent)] text-black' : 'border-[var(--paper)]/20'} flex items-center justify-center"><i data-lucide="check"></i></button>
+                        <button onclick="setStatus(${index}, 'failed')" class="w-12 h-12 border-2 ${task.status === 'failed' ? 'bg-[var(--danger)] border-[var(--danger)] text-black' : 'border-[var(--paper)]/20'} flex items-center justify-center"><i data-lucide="x"></i></button>
+                        <button onclick="deleteTask(${index})" class="w-12 h-12 border-2 border-[var(--danger)]/20 text-[var(--danger)] flex items-center justify-center"><i data-lucide="trash-2"></i></button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+
+            document.getElementById('totalTasks').innerText = tasks.length.toString().padStart(2, '0');
+            document.getElementById('doneCount').innerText = tasks.filter(t => t.status === 'done').length.toString().padStart(2, '0');
+            document.getElementById('failedCount').innerText = tasks.filter(t => t.status === 'failed').length.toString().padStart(2, '0');
+            
+            localStorage.setItem('tasks-mazin', JSON.stringify(tasks));
+            lucide.createIcons();
+        }
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            if (!input.value.trim()) return;
+            tasks.unshift({ text: input.value.trim(), status: 'pending' });
+            input.value = '';
+            updateUI();
+        }
+
+        function setStatus(index, status) {
+            tasks[index].status = status;
+            updateUI();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            updateUI();
+        }
+
+        function clearAll() {
+            if(confirm('مسح كل المهام؟')) { tasks = []; updateUI(); }
+        }
+
+        function endDay() {
+            if(confirm('تأكيد إنهاء اليوم؟')) { tasks = []; updateUI(); }
+        }
+
+        function toggleSettings() {
+            document.getElementById('settingsModal').classList.toggle('hidden');
+        }
+
+        function setTheme(t) {
+            document.documentElement.className = t;
+            localStorage.setItem('theme-mazin', t);
+        }
+
+        // Initialize
+        document.getElementById('currentDate').innerText = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+        if(localStorage.getItem('theme-mazin')) setTheme(localStorage.getItem('theme-mazin'));
+        updateUI();
+    </script>
+</body>
+</html>
